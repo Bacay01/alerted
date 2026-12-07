@@ -69,6 +69,7 @@ export default function Upload() {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState([]);
   const [drag, setDrag] = useState(false);
+  const [progress, setProgress] = useState(null); // { page, pages } while a big PDF is read
 
   // read files one by one; stop to ask for a password when a PDF is locked
   async function run(files, pw) {
@@ -76,7 +77,8 @@ export default function Upload() {
     for (let k = 0; k < files.length; k++) {
       const f = files[k];
       try {
-        const res = await readStatement(f, k === 0 ? pw : undefined);
+        setProgress(null);
+        const res = await readStatement(f, k === 0 ? pw : undefined, (page, pages) => setProgress({ page, pages }));
         if (res.txns.length < 5) {
           setErrors((prev) => [...prev, { name: f.name, msg: ERRORS.EMPTY, shape: res.shape }]);
           continue;
@@ -227,6 +229,16 @@ export default function Upload() {
                   <>
                     <motion.span animate={{ rotate: 360 }} transition={{ duration: 0.9, repeat: Infinity, ease: "linear" }} className="h-9 w-9 rounded-full border-2 border-lime border-t-transparent" />
                     <p className="mt-4 text-sm">Reading on your device…</p>
+                    {progress && progress.pages > 20 && (
+                      <>
+                        <p className="mt-1 text-xs tabular-nums text-dim">
+                          Page {progress.page.toLocaleString("en-NG")} of {progress.pages.toLocaleString("en-NG")}
+                        </p>
+                        <span className="mt-3 block h-1 w-40 overflow-hidden rounded-full bg-white/10">
+                          <span className="block h-full origin-left rounded-full bg-lime transition-transform duration-300" style={{ transform: `scaleX(${progress.page / progress.pages})` }} />
+                        </span>
+                      </>
+                    )}
                   </>
                 ) : (
                   <>
