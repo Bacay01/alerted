@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-night: #0d0d12;
+  --color-panel: #17171f;
+  --color-snow: #f4f3ef;
+  --color-dim: #8d8c96;
+  --color-lime: #c6ff3d;
+  --color-coral: #ff5a4e;
+  --color-violet: #7b5cff;
+  --color-sky: #5ec8ff;
+  --color-sun: #ffd23f;
+
+  --font-sans: var(--font-geist);
+  --font-display: var(--font-bricolage);
+}
+
+body {
+  background: var(--color-night);
+  color: var(--color-snow);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

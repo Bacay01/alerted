@@ -1,0 +1,38 @@
+{
+  "opay.csv": {
+    "count": 26,
+    "in": 65500,
+    "out": 106500,
+    "holder": "ADEBAYO TUNDE OLA",
+    "self_in": 50000,
+    "savings_out": 4000,
+    "top_number": "08031112222"
+  },
+  "kuda.csv": {
+    "count": 28,
+    "in": 89000,
+    "out": 73000,
+    "holder": null,
+    "top_sender": "Amaka Eze"
+  },
+  "gtb.xlsx": {
+    "count": 26,
+    "in": 106000,
+    "out": 170000,
+    "holder": "ADEBAYO TUNDE OLA",
+    "reversals": 38000,
+    "self_out": 18000
+  },
+  "amount-type.csv": {
+    "count": 20,
+    "in": 60900,
+    "out": 37500,
+    "holder": null
+  },
+  "moniepoint.xls": {
+    "count": 22,
+    "in": 75000,
+    "out": 54000,
+    "holder": "ADEBAYO TUNDE OLA"
+  }
+}
