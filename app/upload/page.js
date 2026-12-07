@@ -18,9 +18,40 @@ const ERRORS = {
   BAD_XLSX: "This Excel file looks damaged. Try downloading the statement again, or use the PDF/CSV version.",
   NO_COLUMNS: "We couldn't find the date and amount columns in this file. Is it a bank statement?",
   EMPTY: "We couldn't find transactions in this file. Try the CSV or Excel version if your bank offers one.",
+  SCANNED: "This PDF is a scanned picture, so there's no text to read. Download the statement again from your bank app (not a photo or scan), or use the Excel/CSV version.",
   READER: "The PDF reader didn't load. Reload the page and try again. (Nothing was sent anywhere.)",
   GENERIC: "Something went wrong reading this file. Nothing was sent anywhere — try again, or try another format.",
 };
+
+// Shows the masked layout of a statement we couldn't read (letters → A/a, digits → 9),
+// so the user can copy it and send it to get their bank supported. Nothing is sent by us.
+function LayoutHelp({ shape }) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(shape);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setOpen(true);
+    }
+  }
+  return (
+    <div className="mt-3 border-t border-coral/30 pt-3 text-snow">
+      <p className="text-xs text-dim">Help us support your bank: copy this file&apos;s layout. Every letter is turned into A and every number into 9 — no names, amounts or account numbers.</p>
+      <div className="mt-2 flex gap-2">
+        <button type="button" onClick={() => setOpen((o) => !o)} className="rounded-full border border-white/20 px-3 py-1.5 text-xs">
+          {open ? "Hide" : "See what's copied"}
+        </button>
+        <button type="button" onClick={copy} className="rounded-full bg-snow px-3 py-1.5 text-xs font-semibold text-night">
+          {copied ? "Copied ✓" : "Copy layout"}
+        </button>
+      </div>
+      {open && <pre className="mt-2 max-h-48 overflow-auto rounded-xl bg-night/70 p-3 text-[10px] leading-snug text-dim">{shape}</pre>}
+    </div>
+  );
+}
 
 function rangeLabel(txns) {
   const a = txns[0].date;
@@ -46,7 +77,10 @@ export default function Upload() {
       const f = files[k];
       try {
         const res = await readStatement(f, k === 0 ? pw : undefined);
-        if (res.txns.length < 5) throw new Error("EMPTY");
+        if (res.txns.length < 5) {
+          setErrors((prev) => [...prev, { name: f.name, msg: ERRORS.EMPTY, shape: res.shape }]);
+          continue;
+        }
         addStatement(res, f.name);
       } catch (e) {
         if (e.message === "NEED_PASSWORD" || e.message === "WRONG_PASSWORD") {
@@ -206,10 +240,11 @@ export default function Upload() {
           </AnimatePresence>
 
           {errors.map((er) => (
-            <p key={er.name} className="mt-3 rounded-2xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm text-coral">
+            <div key={er.name} className="mt-3 rounded-2xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm text-coral">
               <span className="block truncate font-semibold">{er.name}</span>
               {er.msg}
-            </p>
+              {er.shape && <LayoutHelp shape={er.shape} />}
+            </div>
           ))}
 
           {statements.length > 0 && !busy && !locked && (
